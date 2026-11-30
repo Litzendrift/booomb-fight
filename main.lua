@@ -39,10 +39,28 @@ function love.load()
         end
 
     end
+
+    -- magenta
+    PlayerOne = {
+        x = 0,
+        y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize,
+        color = {1, 0, 1, 1}
+    }
+
+    --green
+    PlayerTwo = {
+        x = (WindowTileWidth - 1) * TileSize,
+        y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize,
+        color = {0, 1, 0, 1}
+    }
 end
 
 function love.update(dt)
-
+    if (PlayerOne.direction) then
+        if PlayerOne.direction == "up" then
+            PlayerOne.y = PlayerOne.y - 1
+        end
+    end
 end
 
 function love.draw()
@@ -55,10 +73,28 @@ function love.draw()
         end
     end
 
+    love.graphics.setColor(PlayerOne.color)
+    love.graphics.rectangle("fill", PlayerOne.x, PlayerOne.y, 30, 30)
+
+    love.graphics.setColor(PlayerTwo.color)
+    love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, 30, 30)
 end
 
 function love.keypressed(key, scancode, isrepeat)
    if key == "escape" then
       love.event.quit()
+   end
+
+   if key == "w" then
+        PlayerOne.direction = "up"
+   end
+   if key == "a" then
+        PlayerOne.direction = "right"
+   end
+   if key == "s" then
+        PlayerOne.direction = "down"
+   end
+   if key == "d" then
+        PlayerOne.direction = "left"
    end
 end
