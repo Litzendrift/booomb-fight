@@ -56,10 +56,18 @@ function love.load()
 end
 
 function love.update(dt)
-    if (PlayerOne.direction) then
-        if PlayerOne.direction == "up" then
-            PlayerOne.y = PlayerOne.y - 1
-        end
+    if not (PlayerOne.direction) then
+        return
+    end
+
+    if PlayerOne.direction == "up" then
+        PlayerOne.y = PlayerOne.y - 2
+    elseif PlayerOne.direction == "down" then
+        PlayerOne.y = PlayerOne.y + 2
+    elseif PlayerOne.direction == "left" then
+        PlayerOne.x = PlayerOne.x - 2
+    elseif PlayerOne.direction == "right" then
+        PlayerOne.x = PlayerOne.x + 2
     end
 end
 
@@ -89,12 +97,16 @@ function love.keypressed(key, scancode, isrepeat)
         PlayerOne.direction = "up"
    end
    if key == "a" then
-        PlayerOne.direction = "right"
+        PlayerOne.direction = "left"
    end
    if key == "s" then
         PlayerOne.direction = "down"
    end
    if key == "d" then
-        PlayerOne.direction = "left"
+        PlayerOne.direction = "right"
    end
+end
+
+function love.keyreleased()
+    
 end
