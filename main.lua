@@ -1,5 +1,6 @@
 function love.load()
     --Lume = require("libraries.lume")
+    Timer = require("libraries.timer")
     Utils = require("utils")
 
     WindowWidth, WindowHeight = 600, 600
@@ -43,22 +44,40 @@ function love.load()
 
     PlayerSize = 30
     PlayerPad = (TileSize - 30) / 2
+    BoombCooldownTime = 3
+
+    Boombs = {}
+
     -- magenta
     PlayerOne = {
+        name = "PlayerOne",
         x = 0 + PlayerPad,
         y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize + PlayerPad,
         color = {1, 0, 1, 1},
         controls = {"w", "a", "s", "d", "q"},
-        currentMoveKey = false,
+        currentMoveKeyIndex = false,
+
+        -- initial facing to right
+        directionX = 1,
+        directionY = 0,
+
+        boombCooldown = false,
     }
 
     --green
     PlayerTwo = {
+        name = "PlayerTwo",
         x = (WindowTileWidth - 1) * TileSize + PlayerPad,
         y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize + PlayerPad,
         color = {0, 1, 0, 1},
         controls = {"p", "l", ";", "'", "o"},
-        currentMoveKey = false,
+        currentMoveKeyIndex = false,
+
+        -- initial facing to left
+        directionX = -1,
+        directionY = 0,
+
+        boombCooldown = false,
     }
 
     HeldDownKeys = {}
@@ -66,24 +85,35 @@ function love.load()
     ControlFunctions = {
         function(plr)
             plr.y = plr.y -2
+            plr.directionX = 0
+            plr.directionY = -1
         end,
         function(plr)
             plr.x = plr.x - 2
+            plr.directionX = -1
+            plr.directionY = 0
         end,
         function(plr)
             plr.y = plr.y + 2
+            plr.directionX = 0
+            plr.directionY = 1
         end,
         function(plr)
             plr.x = plr.x + 2
+            plr.directionX = 1
+            plr.directionY = 0
         end,
     }
 end
 
 function love.update(dt)
+    Timer.update(dt)
+
     local function processPlayerMovement(plr)
         local controls = plr.controls
         if plr.currentMoveKeyIndex and HeldDownKeys[controls[plr.currentMoveKeyIndex]] then
             ControlFunctions[plr.currentMoveKeyIndex](plr)
+
             return
         end
 
@@ -117,10 +147,31 @@ function love.draw()
 
     love.graphics.setColor(PlayerTwo.color)
     love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, PlayerSize, PlayerSize)
+
+    for _, boomb in ipairs(Boombs) do
+        love.graphics.setColor({0, 0, 0, 1})
+        love.graphics.setPointSize(10)
+        love.graphics.points(boomb.x, boomb.y)
+    end
 end
 
-local function dropBoomb(player)
+local function dropBoomb(plr)
+    if plr.boombCooldown then
+        return
+    end
+    print(plr.name .. " drop boomb")
+    plr.boombCooldown = true
+    Timer.after(BoombCooldownTime, function() plr.boombCooldown = false end)
 
+    -- boomb direction
+    -- use the most recent direction that the player is facing
+    local centerX = (plr.x + PlayerSize / 2)
+    local centerY = (plr.y + PlayerSize / 2)
+    
+    local bombX = (centerX + plr.directionX * 25)
+    local bombY = (centerY + plr.directionY * 25)
+
+    table.insert(Boombs, {x = bombX, y = bombY})
 end
 
 function love.keypressed(key, scancode, isrepeat)
@@ -149,6 +200,15 @@ function love.keypressed(key, scancode, isrepeat)
         if flag then
             flag.currentMoveKeyIndex = index
         end
+    end
+
+    if (key == PlayerOne.controls[5]) then
+        dropBoomb(PlayerOne)
+        return
+    end
+    if (key == PlayerTwo.controls[5]) then
+        dropBoomb(PlayerTwo)
+        return
     end
 
     HeldDownKeys[key] = true
