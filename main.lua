@@ -1,4 +1,5 @@
 function love.load()
+    --Lume = require("libraries.lume")
     Utils = require("utils")
 
     WindowWidth, WindowHeight = 600, 600
@@ -46,6 +47,7 @@ function love.load()
         y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize,
         color = {1, 0, 1, 1},
         controls = {"w", "a", "s", "d", "q"},
+        currentMoveKey = false,
     }
 
     --green
@@ -54,22 +56,43 @@ function love.load()
         y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize,
         color = {0, 1, 0, 1},
         controls = {"p", "l", ";", "'", "o"},
+        currentMoveKey = false,
     }
 
     HeldDownKeys = {}
+
+    ControlFunctions = {
+        function(plr)
+            plr.y = plr.y -2
+        end,
+        function(plr)
+            plr.x = plr.x - 2
+        end,
+        function(plr)
+            plr.y = plr.y + 2
+        end,
+        function(plr)
+            plr.x = plr.x + 2
+        end,
+    }
 end
 
 function love.update(dt)
-    local function processPlayerMovement(player)
-        local controls = player.controls
+    local function processPlayerMovement(plr)
+        local controls = plr.controls
+        if plr.currentMoveKeyIndex and HeldDownKeys[controls[plr.currentMoveKeyIndex]] then
+            ControlFunctions[plr.currentMoveKeyIndex](plr)
+            return
+        end
+
         if HeldDownKeys[controls[1]] == true then
-            player.y = player.y - 2
+            ControlFunctions[1](plr)
         elseif HeldDownKeys[controls[2]] == true then
-            player.x = player.x - 2
+            ControlFunctions[2](plr)
         elseif HeldDownKeys[controls[3]] == true then
-            player.y = player.y + 2
+            ControlFunctions[3](plr)
         elseif HeldDownKeys[controls[4]] == true then
-            player.x = player.x + 2
+            ControlFunctions[4](plr)
         end
     end
     
@@ -99,19 +122,34 @@ local function dropBoomb(player)
 end
 
 function love.keypressed(key, scancode, isrepeat)
-   if key == "escape" then
-      love.event.quit()
-   end
-   HeldDownKeys[key] = true
-   -- PlayerOne drop boomb
-   if key == "q" then
-    dropBoomb(PlayerOne)
-   end
+    if key == "escape" then
+        love.event.quit()
+    end
 
-   -- PlayerTwo drop boomb
-   if key == "o" then
-    dropBoomb(PlayerOne)
-   end
+    if (HeldDownKeys[key] == false) then
+        -- give priority to most recent action
+        -- check if key is one of the controls (movement) of one of the players
+        local flag = nil
+        local index = nil
+
+        for i = 1, 4 do
+            if key == PlayerOne.controls[i] then
+                flag = PlayerOne
+                index = i
+            end
+            if key == PlayerTwo.controls[i] then
+                flag = PlayerTwo
+                index = i
+            end
+        end
+
+        -- give priority for the movement
+        if flag then
+            flag.currentMoveKeyIndex = index
+        end
+    end
+
+    HeldDownKeys[key] = true
 end
 
 function love.keyreleased(key)
