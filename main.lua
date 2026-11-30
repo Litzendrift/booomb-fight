@@ -41,10 +41,12 @@ function love.load()
 
     end
 
+    PlayerSize = 30
+    PlayerPad = (TileSize - 30) / 2
     -- magenta
     PlayerOne = {
-        x = 0,
-        y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize,
+        x = 0 + PlayerPad,
+        y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize + PlayerPad,
         color = {1, 0, 1, 1},
         controls = {"w", "a", "s", "d", "q"},
         currentMoveKey = false,
@@ -52,8 +54,8 @@ function love.load()
 
     --green
     PlayerTwo = {
-        x = (WindowTileWidth - 1) * TileSize,
-        y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize,
+        x = (WindowTileWidth - 1) * TileSize + PlayerPad,
+        y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize + PlayerPad,
         color = {0, 1, 0, 1},
         controls = {"p", "l", ";", "'", "o"},
         currentMoveKey = false,
@@ -111,10 +113,10 @@ function love.draw()
     end
 
     love.graphics.setColor(PlayerOne.color)
-    love.graphics.rectangle("fill", PlayerOne.x, PlayerOne.y, 30, 30)
+    love.graphics.rectangle("fill", PlayerOne.x, PlayerOne.y, PlayerSize, PlayerSize)
 
     love.graphics.setColor(PlayerTwo.color)
-    love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, 30, 30)
+    love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, PlayerSize, PlayerSize)
 end
 
 local function dropBoomb(player)
