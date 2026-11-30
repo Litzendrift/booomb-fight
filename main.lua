@@ -44,30 +44,31 @@ function love.load()
     PlayerOne = {
         x = 0,
         y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize,
-        color = {1, 0, 1, 1}
+        color = {1, 0, 1, 1},
+        controls = {"w", "a", "s", "d", "q"},
     }
 
     --green
     PlayerTwo = {
         x = (WindowTileWidth - 1) * TileSize,
         y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize,
-        color = {0, 1, 0, 1}
+        color = {0, 1, 0, 1},
+        controls = {"p", "l", ";", "'", "o"},
     }
+
+    HeldDownKeys = {}
 end
 
 function love.update(dt)
     local function processPlayerMovement(player)
-        if not (player.direction) then
-            return
-        end
-
-        if player.direction == "up" then
+        local controls = player.controls
+        if HeldDownKeys[controls[1]] == true then
             player.y = player.y - 2
-        elseif player.direction == "down" then
-            player.y = player.y + 2
-        elseif player.direction == "left" then
+        elseif HeldDownKeys[controls[2]] == true then
             player.x = player.x - 2
-        elseif player.direction == "right" then
+        elseif HeldDownKeys[controls[3]] == true then
+            player.y = player.y + 2
+        elseif HeldDownKeys[controls[4]] == true then
             player.x = player.x + 2
         end
     end
@@ -93,40 +94,26 @@ function love.draw()
     love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, 30, 30)
 end
 
+local function dropBoomb(player)
+
+end
+
 function love.keypressed(key, scancode, isrepeat)
    if key == "escape" then
       love.event.quit()
    end
-
-   -- playerOne movement controls
-   if key == "w" then
-        PlayerOne.direction = "up"
-   end
-   if key == "a" then
-        PlayerOne.direction = "left"
-   end
-   if key == "s" then
-        PlayerOne.direction = "down"
-   end
-   if key == "d" then
-        PlayerOne.direction = "right"
+   HeldDownKeys[key] = true
+   -- PlayerOne drop boomb
+   if key == "q" then
+    dropBoomb(PlayerOne)
    end
 
-   -- PlayerTwo movement controls
-   if key == "up" then
-        PlayerTwo.direction = "up"
-   end
-   if key == "left" then
-        PlayerTwo.direction = "left"
-   end
-   if key == "down" then
-        PlayerTwo.direction = "down"
-   end
-   if key == "right" then
-        PlayerTwo.direction = "right"
+   -- PlayerTwo drop boomb
+   if key == "o" then
+    dropBoomb(PlayerOne)
    end
 end
 
-function love.keyreleased()
-    
+function love.keyreleased(key)
+    HeldDownKeys[key] = false
 end
