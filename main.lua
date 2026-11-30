@@ -56,19 +56,24 @@ function love.load()
 end
 
 function love.update(dt)
-    if not (PlayerOne.direction) then
-        return
-    end
+    local function processPlayerMovement(player)
+        if not (player.direction) then
+            return
+        end
 
-    if PlayerOne.direction == "up" then
-        PlayerOne.y = PlayerOne.y - 2
-    elseif PlayerOne.direction == "down" then
-        PlayerOne.y = PlayerOne.y + 2
-    elseif PlayerOne.direction == "left" then
-        PlayerOne.x = PlayerOne.x - 2
-    elseif PlayerOne.direction == "right" then
-        PlayerOne.x = PlayerOne.x + 2
+        if player.direction == "up" then
+            player.y = player.y - 2
+        elseif player.direction == "down" then
+            player.y = player.y + 2
+        elseif player.direction == "left" then
+            player.x = player.x - 2
+        elseif player.direction == "right" then
+            player.x = player.x + 2
+        end
     end
+    
+    processPlayerMovement(PlayerOne)
+    processPlayerMovement(PlayerTwo)
 end
 
 function love.draw()
@@ -93,6 +98,7 @@ function love.keypressed(key, scancode, isrepeat)
       love.event.quit()
    end
 
+   -- playerOne movement controls
    if key == "w" then
         PlayerOne.direction = "up"
    end
@@ -104,6 +110,20 @@ function love.keypressed(key, scancode, isrepeat)
    end
    if key == "d" then
         PlayerOne.direction = "right"
+   end
+
+   -- PlayerTwo movement controls
+   if key == "up" then
+        PlayerTwo.direction = "up"
+   end
+   if key == "left" then
+        PlayerTwo.direction = "left"
+   end
+   if key == "down" then
+        PlayerTwo.direction = "down"
+   end
+   if key == "right" then
+        PlayerTwo.direction = "right"
    end
 end
 
