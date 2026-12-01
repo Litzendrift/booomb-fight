@@ -46,6 +46,7 @@ function love.load()
     PlayerPad = (TileSize - 30) / 2
 
     BoombCooldownTime = 3
+    BoombDetonateTime = 2
     BoombSize = 20
     Boombs = {}
 
@@ -146,26 +147,37 @@ function love.draw()
         end
     end
 
-    love.graphics.setColor(PlayerOne.color)
-    love.graphics.rectangle("fill", PlayerOne.x, PlayerOne.y, PlayerSize, PlayerSize)
-
-    love.graphics.setColor(PlayerTwo.color)
-    love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, PlayerSize, PlayerSize)
-
     for _, boomb in ipairs(Boombs) do
         love.graphics.setColor({0, 0, 0, 1})
         love.graphics.setPointSize(10)
         love.graphics.points(boomb.x, boomb.y)
     end
 
+    love.graphics.setColor(PlayerOne.color)
+    love.graphics.rectangle("fill", PlayerOne.x, PlayerOne.y, PlayerSize, PlayerSize)
+
+    love.graphics.setColor(PlayerTwo.color)
+    love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, PlayerSize, PlayerSize)
+
     for _, explosionEffect in ipairs(ExplosionEffects) do
-        love.graphics.rectangle(explosionEffect.x, explosionEffect.y, )
+        love.graphics.setColor({0, 1, 0, 0.5})
+        love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, explosionEffect.firstWidth, ExplosionEffectWidth)
+        love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, ExplosionEffectWidth, explosionEffect.secondHeight)
     end
 end
 
-local function boombExplode()
+local function boombExplode(boomb)
     print("boomb explode")
 
+    table.insert(
+        ExplosionEffects,
+        {
+            x = (boomb.tileX - 1) * TileSize + ((TileSize - ExplosionEffectWidth) / 2),
+            y = (boomb.tileY - 1) * TileSize + ((TileSize - ExplosionEffectWidth) / 2),
+            firstWidth = 5 * TileSize - ((TileSize - ExplosionEffectWidth) / 2),
+            secondHeight = 10 * TileSize - ((TileSize - ExplosionEffectWidth) / 2),
+        }
+    )
 end
 
 local function dropBoomb(plr)
@@ -190,7 +202,13 @@ local function dropBoomb(plr)
     print("player is at tile", playerTileX, playerTileY)
     print("boomb is at tile", boombTileX, boombTileY)
 
-    table.insert(Boombs, {x = boombX, y = boombY})
+    local newBoomb = {x = boombX, y = boombY, tileX = boombTileX, tileY = boombTileY}
+
+    table.insert(Boombs, newBoomb)
+
+    Timer.after(BoombDetonateTime, function ()
+        boombExplode(newBoomb)
+    end)
 end
 
 function love.keypressed(key, scancode, isrepeat)
