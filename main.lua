@@ -3,6 +3,9 @@ function love.load()
     Timer = require("libraries.timer")
     Utils = require("utils")
 
+    GrassTileImage = love.graphics.newImage("/images/gras428.jpg")
+    StoneTileImage = love.graphics.newImage("/images/blocks1.jpg")
+
     WindowWidth, WindowHeight = 600, 600
     WindowTileWidth, WindowTileHeight = 15, 15
 
@@ -10,9 +13,6 @@ function love.load()
     MapStartX, MapStartY = 0, 0
 
     Map = {}
-
-    StartColor = {1, 1, 1, 1}
-    OtherColor = {1, 0, 0, 1}
 
     for x = 1, WindowTileWidth do
         Map[x] = {}
@@ -24,22 +24,20 @@ function love.load()
             }
             tile.x = (tile.tileX - 1) * TileSize + MapStartX
             tile.y = (tile.tileY - 1) * TileSize + MapStartY
-
-            tile.color = StartColor
-            if (tile.tileY % 2 == 0) then
-                tile.color = OtherColor
-            end
             
             Map[x][y] = tile
         end
-        if (StartColor[1] == 1 and StartColor[2] == 1 and StartColor[3] == 1 and StartColor[4] == 1) then
-            StartColor = {1, 0, 0, 1}
-            OtherColor = {1, 1, 1, 1}
-        else
-            StartColor = {1, 1, 1, 1}
-            OtherColor = {1, 0, 0, 1}
-        end
+    end
 
+    for x = 2, WindowTileWidth - 1 do
+        for y = 2, WindowTileHeight - 1, 2 do
+            local tile = Map[x][y]
+
+            tile.isStone = false
+            if (x % 2 == 0) then
+                tile.isStone = true
+            end
+        end
     end
 
     PlayerSize = 30
@@ -143,8 +141,17 @@ function love.draw()
     for x = 1, WindowTileWidth do
         for y = 1, WindowTileHeight do
             local tile = Map[x][y]
-            love.graphics.setColor(tile.color)
-            love.graphics.rectangle("fill", tile.x, tile.y, TileSize, TileSize)
+            love.graphics.setColor({1, 1, 1, 1})
+            local image
+            if (tile.isStone) then
+                image = StoneTileImage
+            elseif (not tile.isStone) then
+                image = GrassTileImage
+            end
+            local targetWidth, targetHeight = TileSize, TileSize
+            local scaleX = targetWidth / image:getWidth()
+            local scaleY = targetHeight / image:getHeight()
+            love.graphics.draw(image, tile.x, tile.y, 0, scaleX, scaleY)
         end
     end
 
@@ -161,7 +168,7 @@ function love.draw()
     love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, PlayerSize, PlayerSize)
 
     for _, explosionEffect in ipairs(ExplosionEffects) do
-        love.graphics.setColor({0, 1, 0, 0.5})
+        love.graphics.setColor({252 / 255, 57 / 255, 22 / 255, 0.5})
         love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, explosionEffect.lengthRight, ExplosionEffectWidth)
         love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, ExplosionEffectWidth, explosionEffect.heightDown)
         love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, -explosionEffect.lengthLeft, ExplosionEffectWidth)
@@ -171,8 +178,8 @@ function love.draw()
         love.graphics.setColor({1, 1, 1, 0.5})
         love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, explosionEffect.lengthRight - 10, ExplosionEffectWidth - 10)
         love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, ExplosionEffectWidth - 10, explosionEffect.heightDown - 10)
-        love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, -(explosionEffect.lengthLeft - 10), ExplosionEffectWidth - 10)
-        love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, ExplosionEffectWidth - 10, -(explosionEffect.heightUp - 10))
+        love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, -(explosionEffect.lengthLeft), ExplosionEffectWidth - 10)
+        love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, ExplosionEffectWidth - 10, -(explosionEffect.heightUp ))
 
         love.graphics.setColor({0, 0, 0, 1})
         love.graphics.setPointSize(1)
@@ -190,7 +197,7 @@ local function boombExplode(boomb)
             y = (boomb.tileY - 1) * TileSize + ExplosionEffectPad,
             lengthRight = 5 * TileSize + TileSize - ExplosionEffectPad * 2,
             heightDown = 4 * TileSize + TileSize - ExplosionEffectPad * 2,
-            lengthLeft = 7 * TileSize,
+            lengthLeft = 1 * TileSize,
             heightUp = 2 * TileSize,
         }
     )
