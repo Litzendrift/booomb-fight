@@ -27,4 +27,8 @@ function Utils.dump(value, indent, seen)
     return table.concat(parts)
 end
 
+function Utils.round(value)
+    return math.floor(value + 0.5)
+end
+
 return Utils

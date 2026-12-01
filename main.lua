@@ -45,6 +45,7 @@ function love.load()
     PlayerSize = 30
     PlayerPad = (TileSize - 30) / 2
     BoombCooldownTime = 3
+    BoombSize = 20
 
     Boombs = {}
 
@@ -159,19 +160,25 @@ local function dropBoomb(plr)
     if plr.boombCooldown then
         return
     end
-    print(plr.name .. " drop boomb")
     plr.boombCooldown = true
     Timer.after(BoombCooldownTime, function() plr.boombCooldown = false end)
 
-    -- boomb direction
-    -- use the most recent direction that the player is facing
-    local centerX = (plr.x + PlayerSize / 2)
-    local centerY = (plr.y + PlayerSize / 2)
-    
-    local bombX = (centerX + plr.directionX * 25)
-    local bombY = (centerY + plr.directionY * 25)
+    local playerCenterX = (plr.x + PlayerSize / 2)
+    local playerCenterY = (plr.y + PlayerSize / 2)
+    local playerTileX = math.floor((playerCenterX / TileSize) + 1)
+    local playerTileY = math.floor((playerCenterY / TileSize) + 1)
 
-    table.insert(Boombs, {x = bombX, y = bombY})
+    local boombTileX = playerTileX
+    local boombTileY = playerTileY
+
+    local boombX = (boombTileX - 1) * TileSize + BoombSize
+    local boombY = (boombTileY - 1) * TileSize + BoombSize
+
+    print(plr.name .. " drop boomb")
+    print("player is at tile", playerTileX, playerTileY)
+    print("boomb is at tile", boombTileX, boombTileY)
+
+    table.insert(Boombs, {x = boombX, y = boombY})
 end
 
 function love.keypressed(key, scancode, isrepeat)
