@@ -51,6 +51,7 @@ function love.load()
     Boombs = {}
 
     ExplosionEffectWidth = 35
+    ExplosionEffectPad = (TileSize - ExplosionEffectWidth) / 2
     ExplosionEffects = {}
 
     -- magenta
@@ -161,8 +162,21 @@ function love.draw()
 
     for _, explosionEffect in ipairs(ExplosionEffects) do
         love.graphics.setColor({0, 1, 0, 0.5})
-        love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, explosionEffect.firstWidth, ExplosionEffectWidth)
-        love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, ExplosionEffectWidth, explosionEffect.secondHeight)
+        love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, explosionEffect.lengthRight, ExplosionEffectWidth)
+        love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, ExplosionEffectWidth, explosionEffect.heightDown)
+        love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, -explosionEffect.lengthLeft, ExplosionEffectWidth)
+        love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, ExplosionEffectWidth, -explosionEffect.heightUp)
+
+        -- TODO
+        love.graphics.setColor({1, 1, 1, 0.5})
+        love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, explosionEffect.lengthRight - 10, ExplosionEffectWidth - 10)
+        love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, ExplosionEffectWidth - 10, explosionEffect.heightDown - 10)
+        love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, -(explosionEffect.lengthLeft - 10), ExplosionEffectWidth - 10)
+        love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, ExplosionEffectWidth - 10, -(explosionEffect.heightUp - 10))
+
+        love.graphics.setColor({0, 0, 0, 1})
+        love.graphics.setPointSize(1)
+        love.graphics.points(explosionEffect.x, explosionEffect.y)
     end
 end
 
@@ -172,10 +186,12 @@ local function boombExplode(boomb)
     table.insert(
         ExplosionEffects,
         {
-            x = (boomb.tileX - 1) * TileSize + ((TileSize - ExplosionEffectWidth) / 2),
-            y = (boomb.tileY - 1) * TileSize + ((TileSize - ExplosionEffectWidth) / 2),
-            firstWidth = 5 * TileSize - ((TileSize - ExplosionEffectWidth) / 2),
-            secondHeight = 10 * TileSize - ((TileSize - ExplosionEffectWidth) / 2),
+            x = (boomb.tileX - 1) * TileSize + ExplosionEffectPad,
+            y = (boomb.tileY - 1) * TileSize + ExplosionEffectPad,
+            lengthRight = 5 * TileSize + TileSize - ExplosionEffectPad * 2,
+            heightDown = 4 * TileSize + TileSize - ExplosionEffectPad * 2,
+            lengthLeft = 7 * TileSize,
+            heightUp = 2 * TileSize,
         }
     )
 end
