@@ -44,10 +44,13 @@ function love.load()
 
     PlayerSize = 30
     PlayerPad = (TileSize - 30) / 2
+
     BoombCooldownTime = 3
     BoombSize = 20
-
     Boombs = {}
+
+    ExplosionEffectWidth = 35
+    ExplosionEffects = {}
 
     -- magenta
     PlayerOne = {
@@ -154,6 +157,15 @@ function love.draw()
         love.graphics.setPointSize(10)
         love.graphics.points(boomb.x, boomb.y)
     end
+
+    for _, explosionEffect in ipairs(ExplosionEffects) do
+        love.graphics.rectangle(explosionEffect.x, explosionEffect.y, )
+    end
+end
+
+local function boombExplode()
+    print("boomb explode")
+
 end
 
 local function dropBoomb(plr)
