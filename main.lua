@@ -36,6 +36,7 @@ function love.load()
             tile.isStone = false
             if (x % 2 == 0) then
                 tile.isStone = true
+                tile.collision = true
             end
         end
     end
@@ -66,6 +67,10 @@ function love.load()
         directionY = 0,
 
         boombCooldown = false,
+
+        speed = 2,
+
+        collisionOn = false,
     }
 
     --green
@@ -82,28 +87,32 @@ function love.load()
         directionY = 0,
 
         boombCooldown = false,
+
+        speed = 2,
+
+        collisionOn = false,
     }
 
     HeldDownKeys = {}
 
     ControlFunctions = {
         function(plr)
-            plr.y = plr.y -2
+            plr.y = plr.y - plr.speed
             plr.directionX = 0
             plr.directionY = -1
         end,
         function(plr)
-            plr.x = plr.x - 2
+            plr.x = plr.x - plr.speed
             plr.directionX = -1
             plr.directionY = 0
         end,
         function(plr)
-            plr.y = plr.y + 2
+            plr.y = plr.y + plr.speed
             plr.directionX = 0
             plr.directionY = 1
         end,
         function(plr)
-            plr.x = plr.x + 2
+            plr.x = plr.x + plr.speed
             plr.directionX = 1
             plr.directionY = 0
         end,
@@ -112,6 +121,45 @@ end
 
 function love.update(dt)
     Timer.update(dt)
+
+    local function collisionChecker(plr)
+
+    end
+
+
+    local function checkTile(plr)
+        local leftX = plr.x
+        local rightX = plr.x + PlayerSize
+        local topY = plr.y
+        local bottomY = plr.y + PlayerSize
+
+        local plrLeftCol = leftX / TileSize
+        local plrRightCol = rightX / TileSize
+        local plrTopRow = topY / TileSize
+        local plrBottomRow = bottomY / TileSize
+
+        local tile1, tile2
+
+        -- up
+        if (plr.directionX == 0 and plr.directionY == -1) then
+            plrTopRow = (plrTopRow - plr.speed) / TileSize - 1
+            tile1 = Map[plrLeftCol][plrTopRow]
+            tile2 = Map[plrRightCol][plrTopRow]
+            if (tile1.collision == true) or (tile2.collision == true) then
+                plr.collisionOn = true
+            end
+
+        -- left
+        elseif (plr.directionX == -1 and plr.directionY == 0) then
+
+        -- down
+        elseif (plr.directionX == 0 and plr.directionY == 1) then
+        
+        -- right
+        elseif (plr.directionX == 1 and plr.directionY == 0) then
+
+        end
+    end
 
     local function processPlayerMovement(plr)
         local controls = plr.controls
@@ -129,6 +177,28 @@ function love.update(dt)
             ControlFunctions[3](plr)
         elseif HeldDownKeys[controls[4]] == true then
             ControlFunctions[4](plr)
+        end
+
+        -- check tile collision
+        plr.collisionOn = false
+        checkTile(plr)
+
+        -- if collision is false, player can move
+        if (plr.collisionOn == false) then
+            
+            if (plr.directionX == 0 and plr.directionY == -1) then
+
+            -- left
+            elseif (plr.directionX == -1 and plr.directionY == 0) then
+
+            -- down
+            elseif (plr.directionX == 0 and plr.directionY == 1) then
+            
+            -- right
+            elseif (plr.directionX == 1 and plr.directionY == 0) then
+
+            end
+
         end
     end
     
@@ -174,12 +244,11 @@ function love.draw()
         love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, -explosionEffect.lengthLeft, ExplosionEffectWidth)
         love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, ExplosionEffectWidth, -explosionEffect.heightUp)
 
-        -- TODO
         love.graphics.setColor({1, 1, 1, 0.5})
         love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, explosionEffect.lengthRight - 10, ExplosionEffectWidth - 10)
         love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, ExplosionEffectWidth - 10, explosionEffect.heightDown - 10)
         love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, -(explosionEffect.lengthLeft), ExplosionEffectWidth - 10)
-        love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, ExplosionEffectWidth - 10, -(explosionEffect.heightUp ))
+        love.graphics.rectangle("fill", explosionEffect.x + 5, explosionEffect.y + 5, ExplosionEffectWidth - 10, -(explosionEffect.heightUp))
 
         love.graphics.setColor({0, 0, 0, 1})
         love.graphics.setPointSize(1)
@@ -195,9 +264,9 @@ local function boombExplode(boomb)
         {
             x = (boomb.tileX - 1) * TileSize + ExplosionEffectPad,
             y = (boomb.tileY - 1) * TileSize + ExplosionEffectPad,
-            lengthRight = 5 * TileSize + TileSize - ExplosionEffectPad * 2,
-            heightDown = 4 * TileSize + TileSize - ExplosionEffectPad * 2,
-            lengthLeft = 1 * TileSize,
+            lengthRight = 2 * TileSize + TileSize - ExplosionEffectPad * 2,
+            heightDown = 2 * TileSize + TileSize - ExplosionEffectPad * 2,
+            lengthLeft = 2 * TileSize,
             heightUp = 2 * TileSize,
         }
     )
