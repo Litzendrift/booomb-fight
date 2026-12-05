@@ -288,10 +288,10 @@ local function boombExplode(boomb)
         {
             x = (boomb.tileX - 1) * TileSize + ExplosionEffectPad,
             y = (boomb.tileY - 1) * TileSize + ExplosionEffectPad,
-            lengthRight = 2 * TileSize + TileSize - ExplosionEffectPad * 2,
-            heightDown = 2 * TileSize + TileSize - ExplosionEffectPad * 2,
-            lengthLeft = 2 * TileSize,
-            heightUp = 2 * TileSize,
+            lengthRight = boomb.lengthRight * TileSize + TileSize - ExplosionEffectPad * 2,
+            heightDown = boomb.heightDown * TileSize + TileSize - ExplosionEffectPad * 2,
+            lengthLeft = boomb.lengthLeft * TileSize,
+            heightUp = boomb.heightUp * TileSize,
         }
     )
 end
@@ -302,6 +302,8 @@ local function dropBoomb(plr)
     end
     plr.boombCooldown = true
     Timer.after(BoombCooldownTime, function() plr.boombCooldown = false end)
+
+    local boomb = {}
 
     local playerCenterX = (plr.x + PlayerSize / 2)
     local playerCenterY = (plr.y + PlayerSize / 2)
@@ -314,16 +316,49 @@ local function dropBoomb(plr)
     local boombX = (boombTileX - 1) * TileSize + BoombSize
     local boombY = (boombTileY - 1) * TileSize + BoombSize
 
+    boomb.x = boombX
+    boomb.y = boombY
+    boomb.tileX = boombTileX
+    boomb.tileY = boombTileY
+
+    for i = 0, 3 do
+        if Map[boombTileX + i][boombTileY].isStone then
+            boomb.lengthRight = i - 1
+            break
+        end
+        boomb.lengthRight = 3
+    end
+    for i = 0, 3 do
+        if Map[boombTileX - i][boombTileY].isStone then
+            boomb.lengthLeft = i - 1
+            break
+        end
+        boomb.lengthLeft = 3
+    end
+    for i = 0, 3 do
+        if Map[boombTileX][boombTileY + i].isStone then
+            boomb.heightUp = i - 1
+            break
+        end
+        boomb.heightUp = 3
+    end
+    for i = 0, 3 do
+        if Map[boombTileX][boombTileY - i].isStone then
+            boomb.heightDown = i - 1
+            break
+        end
+        boomb.heightDown = 3
+    end
+    print(boomb.lengthRight, boomb.lengthLeft, boomb.heightUp, boomb.heightDown)
+
     print(plr.name .. " drop boomb")
     print("player is at tile", playerTileX, playerTileY)
     print("boomb is at tile", boombTileX, boombTileY)
 
-    local newBoomb = {x = boombX, y = boombY, tileX = boombTileX, tileY = boombTileY}
-
-    table.insert(Boombs, newBoomb)
+    table.insert(Boombs, boomb)
 
     Timer.after(BoombDetonateTime, function ()
-        boombExplode(newBoomb)
+        boombExplode(boomb)
     end)
 end
 
