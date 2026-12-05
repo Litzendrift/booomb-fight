@@ -94,29 +94,6 @@ function love.load()
     }
 
     HeldDownKeys = {}
-
-    ControlFunctions = {
-        function(plr)
-            plr.y = plr.y - plr.speed
-            plr.directionX = 0
-            plr.directionY = -1
-        end,
-        function(plr)
-            plr.x = plr.x - plr.speed
-            plr.directionX = -1
-            plr.directionY = 0
-        end,
-        function(plr)
-            plr.y = plr.y + plr.speed
-            plr.directionX = 0
-            plr.directionY = 1
-        end,
-        function(plr)
-            plr.x = plr.x + plr.speed
-            plr.directionX = 1
-            plr.directionY = 0
-        end,
-    }
 end
 
 local function mapTileNum()
@@ -154,21 +131,22 @@ function love.update(dt)
         -- left
         elseif (plr.directionX == -1 and plr.directionY == 0) then
             plrLeftCol = math.floor((plr.x - plr.speed) / TileSize) + 1
-            print("tile1: ", plrLeftCol, plrTopRow, "\ntile2: ", plrRightCol, plrTopRow)
+            --print("tile1: ", plrLeftCol, plrTopRow, "\ntile2: ", plrRightCol, plrTopRow)
 
             tile1 = Map[plrLeftCol][plrTopRow]
             tile2 = Map[plrLeftCol][plrBottomRow]
 
+        -- down and right is broken
         -- down
         elseif (plr.directionX == 0 and plr.directionY == 1) then
-            plrBottomRow = math.floor((plr.y + plr.speed) / TileSize) + 1
+            plrBottomRow = math.floor((bottomY + plr.speed) / TileSize) + 1
 
             tile1 = Map[plrLeftCol][plrBottomRow]
             tile2 = Map[plrRightCol][plrBottomRow]
-            
+
         -- right
         elseif (plr.directionX == 1 and plr.directionY == 0) then
-            plrRightCol = math.floor((plr.x + plr.speed) / TileSize) + 1
+            plrRightCol = math.floor((rightX + plr.speed) / TileSize) + 1
             
             tile1 = Map[plrRightCol][plrTopRow]
             tile2 = Map[plrRightCol][plrBottomRow]
@@ -181,20 +159,24 @@ function love.update(dt)
 
     local function processPlayerMovement(plr)
         local controls = plr.controls
-        if plr.currentMoveKeyIndex and HeldDownKeys[controls[plr.currentMoveKeyIndex]] then
-            ControlFunctions[plr.currentMoveKeyIndex](plr)
+        -- if plr.currentMoveKeyIndex and HeldDownKeys[controls[plr.currentMoveKeyIndex]] then
+        --     ControlFunctions[plr.currentMoveKeyIndex](plr)
 
-            return
-        end
+        --     return
+        -- end
 
         if HeldDownKeys[controls[1]] == true then
-            ControlFunctions[1](plr)
+            plr.directionX = 0
+            plr.directionY = -1
         elseif HeldDownKeys[controls[2]] == true then
-            ControlFunctions[2](plr)
+            plr.directionX = -1
+            plr.directionY = 0
         elseif HeldDownKeys[controls[3]] == true then
-            ControlFunctions[3](plr)
+            plr.directionX = 0
+            plr.directionY = 1
         elseif HeldDownKeys[controls[4]] == true then
-            ControlFunctions[4](plr)
+            plr.directionX = 1
+            plr.directionY = 0
         end
 
         -- check tile collision
@@ -204,17 +186,17 @@ function love.update(dt)
         -- if collision is false, player can move
         if (plr.collisionOn == false) then
             
-            if (plr.directionX == 0 and plr.directionY == -1) then
-
+            if (plr.directionX == 0 and plr.directionY == -1) and HeldDownKeys[controls[1]] == true then
+                plr.y = plr.y - plr.speed
             -- left
-            elseif (plr.directionX == -1 and plr.directionY == 0) then
-
+            elseif (plr.directionX == -1 and plr.directionY == 0) and HeldDownKeys[controls[2]] == true then
+                plr.x = plr.x - plr.speed
             -- down
-            elseif (plr.directionX == 0 and plr.directionY == 1) then
-            
+            elseif (plr.directionX == 0 and plr.directionY == 1) and HeldDownKeys[controls[3]] == true then
+                plr.y = plr.y + plr.speed
             -- right
-            elseif (plr.directionX == 1 and plr.directionY == 0) then
-
+            elseif (plr.directionX == 1 and plr.directionY == 0) and HeldDownKeys[controls[4]] == true then
+                plr.x = plr.x + plr.speed
             end
 
         end
