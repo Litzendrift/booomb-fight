@@ -29,11 +29,50 @@ function love.load()
         end
     end
 
+    -- for the map borders
+    for x = 1, WindowTileWidth do
+        for y = 1, WindowTileHeight do
+            Map[x][1] = {
+                tileX = x,
+                tileY = 1,
+                isStone = true,
+                collision = true,
+            }
+            Map[x][1].x = (Map[x][1].tileX - 1) * TileSize + MapStartX
+            Map[x][1].y = (Map[x][1].tileY - 1) * TileSize + MapStartY
+
+            Map[1][y] = {
+                tileX = 1,
+                tileY = y,
+                isStone = true,
+                collision = true,
+            }
+            Map[1][y].x = (Map[1][y].tileX - 1) * TileSize + MapStartX
+            Map[1][y].y = (Map[1][y].tileY - 1) * TileSize + MapStartY
+
+            Map[WindowTileWidth][y] = {
+                tileX = WindowTileWidth,
+                tileY = y,
+                isStone = true,
+                collision = true,
+            } 
+            Map[WindowTileWidth][y].x = (Map[WindowTileWidth][y].tileX - 1) * TileSize + MapStartX
+            Map[WindowTileWidth][y].y = (Map[WindowTileWidth][y].tileY - 1) * TileSize + MapStartY
+
+            Map[x][WindowTileHeight] = {
+                tileX = x,
+                tileY = WindowTileHeight,
+                isStone = true,
+                collision = true,
+            }
+            Map[x][WindowTileHeight].x = (Map[x][WindowTileHeight].tileX - 1) * TileSize + MapStartX
+            Map[x][WindowTileHeight].y = (Map[x][WindowTileHeight].tileY - 1) * TileSize + MapStartY
+        end
+    end
+
     for x = 2, WindowTileWidth - 1 do
         for y = 2, WindowTileHeight - 1, 2 do
             local tile = Map[x][y]
-
-            tile.isStone = false
             if (x % 2 == 0) then
                 tile.isStone = true
                 tile.collision = true
@@ -41,7 +80,7 @@ function love.load()
         end
     end
 
-    PlayerSize = 30
+    PlayerSize = 25
     PlayerPad = (TileSize - 30) / 2
 
     BoombCooldownTime = 3
@@ -96,17 +135,8 @@ function love.load()
     HeldDownKeys = {}
 end
 
-local function mapTileNum()
-    
-end
-
 function love.update(dt)
     Timer.update(dt)
-
-    local function collisionChecker(plr)
-
-    end
-
 
     local function checkTile(plr)
         local leftX = plr.x
@@ -136,7 +166,6 @@ function love.update(dt)
             tile1 = Map[plrLeftCol][plrTopRow]
             tile2 = Map[plrLeftCol][plrBottomRow]
 
-        -- down and right is broken
         -- down
         elseif (plr.directionX == 0 and plr.directionY == 1) then
             plrBottomRow = math.floor((bottomY + plr.speed) / TileSize) + 1
@@ -159,12 +188,7 @@ function love.update(dt)
 
     local function processPlayerMovement(plr)
         local controls = plr.controls
-        -- if plr.currentMoveKeyIndex and HeldDownKeys[controls[plr.currentMoveKeyIndex]] then
-        --     ControlFunctions[plr.currentMoveKeyIndex](plr)
-
-        --     return
-        -- end
-
+        
         if HeldDownKeys[controls[1]] == true then
             plr.directionX = 0
             plr.directionY = -1
