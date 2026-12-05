@@ -70,10 +70,10 @@ function love.load()
         end
     end
 
-    for x = 2, WindowTileWidth - 1 do
-        for y = 2, WindowTileHeight - 1, 2 do
+    for x = 3, WindowTileWidth - 2 do
+        for y = 3, WindowTileHeight - 2, 2 do
             local tile = Map[x][y]
-            if (x % 2 == 0) then
+            if (x % 2 ~= 0) then
                 tile.isStone = true
                 tile.collision = true
             end
@@ -95,7 +95,7 @@ function love.load()
     -- magenta
     PlayerOne = {
         name = "PlayerOne",
-        x = 0 + PlayerPad,
+        x = TileSize + PlayerPad,
         y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize + PlayerPad,
         color = {1, 0, 1, 1},
         controls = {"w", "a", "s", "d", "q"},
@@ -115,7 +115,7 @@ function love.load()
     --green
     PlayerTwo = {
         name = "PlayerTwo",
-        x = (WindowTileWidth - 1) * TileSize + PlayerPad,
+        x = (WindowTileWidth - 2) * TileSize + PlayerPad,
         y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize + PlayerPad,
         color = {0, 1, 0, 1},
         controls = {"p", "l", ";", "'", "o"},
