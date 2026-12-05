@@ -119,6 +119,10 @@ function love.load()
     }
 end
 
+local function mapTileNum()
+    
+end
+
 function love.update(dt)
     Timer.update(dt)
 
@@ -133,31 +137,45 @@ function love.update(dt)
         local topY = plr.y
         local bottomY = plr.y + PlayerSize
 
-        local plrLeftCol = leftX / TileSize
-        local plrRightCol = rightX / TileSize
-        local plrTopRow = topY / TileSize
-        local plrBottomRow = bottomY / TileSize
+        local plrLeftCol = math.floor(leftX / TileSize) + 1
+        local plrRightCol = math.floor(rightX / TileSize) + 1
+        local plrTopRow = math.floor(topY / TileSize) + 1
+        local plrBottomRow = math.floor(bottomY / TileSize) + 1
 
         local tile1, tile2
 
         -- up
         if (plr.directionX == 0 and plr.directionY == -1) then
-            plrTopRow = (plrTopRow - plr.speed) / TileSize - 1
+            plrTopRow = math.floor((plr.y - plr.speed) / TileSize) + 1
+            
             tile1 = Map[plrLeftCol][plrTopRow]
             tile2 = Map[plrRightCol][plrTopRow]
-            if (tile1.collision == true) or (tile2.collision == true) then
-                plr.collisionOn = true
-            end
 
         -- left
         elseif (plr.directionX == -1 and plr.directionY == 0) then
+            plrLeftCol = math.floor((plr.x - plr.speed) / TileSize) + 1
+            print("tile1: ", plrLeftCol, plrTopRow, "\ntile2: ", plrRightCol, plrTopRow)
+
+            tile1 = Map[plrLeftCol][plrTopRow]
+            tile2 = Map[plrLeftCol][plrBottomRow]
 
         -- down
         elseif (plr.directionX == 0 and plr.directionY == 1) then
-        
+            plrBottomRow = math.floor((plr.y + plr.speed) / TileSize) + 1
+
+            tile1 = Map[plrLeftCol][plrBottomRow]
+            tile2 = Map[plrRightCol][plrBottomRow]
+            
         -- right
         elseif (plr.directionX == 1 and plr.directionY == 0) then
+            plrRightCol = math.floor((plr.x + plr.speed) / TileSize) + 1
+            
+            tile1 = Map[plrRightCol][plrTopRow]
+            tile2 = Map[plrRightCol][plrBottomRow]
+        end
 
+        if (tile1.collision == true) or (tile2.collision == true) then
+            plr.collisionOn = true
         end
     end
 
