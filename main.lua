@@ -6,6 +6,8 @@ function love.load()
     GrassTileImage = love.graphics.newImage("/images/gras428.jpg")
     StoneTileImage = love.graphics.newImage("/images/blocks1.jpg")
 
+    ExplosionSoundEffect = love.audio.newSource("/sounds/explosion.wav", "static")
+
     WindowWidth, WindowHeight = 600, 600
     WindowTileWidth, WindowTileHeight = 15, 15
 
@@ -304,6 +306,8 @@ end
 
 local function boombExplode(boomb)
     print("boomb explode")
+
+    ExplosionSoundEffect:play()
 
     local function checkPlayerBoombed(plr, explosionEffect)
         local plrCenterX = plr.x + PlayerSize / 2
