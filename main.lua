@@ -403,14 +403,14 @@ local function dropBoomb(plr)
         boomb.lengthLeft = 3
     end
     for i = 0, 3 do
-        if Map[boombTileX][boombTileY + i].isStone then
+        if Map[boombTileX][boombTileY - i].isStone then
             boomb.heightUp = i - 1
             break
         end
         boomb.heightUp = 3
     end
     for i = 0, 3 do
-        if Map[boombTileX][boombTileY - i].isStone then
+        if Map[boombTileX][boombTileY + i].isStone then
             boomb.heightDown = i - 1
             break
         end
