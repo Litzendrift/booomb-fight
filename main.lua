@@ -86,6 +86,7 @@ function love.load()
     BoombCooldownTime = 3
     BoombDetonateTime = 2
     BoombSize = 20
+    BoombCounter = 0
     Boombs = {}
 
     ExplosionEffectWidth = 35
@@ -249,10 +250,14 @@ function love.draw()
         end
     end
 
-    for _, boomb in ipairs(Boombs) do
+    for _, boomb in pairs(Boombs) do
+        if not boomb then
+            goto continue
+        end
         love.graphics.setColor({0, 0, 0, 1})
         love.graphics.setPointSize(10)
         love.graphics.points(boomb.x, boomb.y)
+        ::continue::
     end
 
     love.graphics.setColor(PlayerOne.color)
@@ -261,7 +266,10 @@ function love.draw()
     love.graphics.setColor(PlayerTwo.color)
     love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, PlayerSize, PlayerSize)
 
-    for _, explosionEffect in ipairs(ExplosionEffects) do
+    for _, explosionEffect in pairs(ExplosionEffects) do
+        if not explosionEffect then
+            goto continue
+        end
         love.graphics.setColor({252 / 255, 57 / 255, 22 / 255, 0.5})
         love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, explosionEffect.lengthRight, ExplosionEffectWidth)
         love.graphics.rectangle("fill", explosionEffect.x, explosionEffect.y, ExplosionEffectWidth, explosionEffect.heightDown)
@@ -277,23 +285,55 @@ function love.draw()
         love.graphics.setColor({0, 0, 0, 1})
         love.graphics.setPointSize(1)
         love.graphics.points(explosionEffect.x, explosionEffect.y)
+        ::continue::
     end
 end
 
 local function boombExplode(boomb)
     print("boomb explode")
 
-    table.insert(
-        ExplosionEffects,
-        {
-            x = (boomb.tileX - 1) * TileSize + ExplosionEffectPad,
-            y = (boomb.tileY - 1) * TileSize + ExplosionEffectPad,
-            lengthRight = boomb.lengthRight * TileSize + TileSize - ExplosionEffectPad * 2,
-            heightDown = boomb.heightDown * TileSize + TileSize - ExplosionEffectPad * 2,
-            lengthLeft = boomb.lengthLeft * TileSize,
-            heightUp = boomb.heightUp * TileSize,
-        }
-    )
+    local function checkPlayerBoombed(plr, explosionEffect)
+        local horizontalTopY = explosionEffect.y
+        local horizontalBottomY = explosionEffect.y + TileSize
+        local horizontalLeftX = explosionEffect.x - boomb.lengthLeft * TileSize
+        local horizontalRightX = explosionEffect.x + boomb.lengthRight * TileSize + TileSize - ExplosionEffectPad * 2
+
+        local verticleLeftX = explosionEffect.x
+        local verticleRightX = explosionEffect.x + TileSize
+        local verticleTopY = explosionEffect.y - boomb.heightUp * TileSize
+        local verticleBottomY = explosionEffect.y + boomb.heightDown * TileSize + TileSize - ExplosionEffectPad * 2
+
+        if (plr.x <= horizontalRightX) and (plr.x >= horizontalLeftX) and (plr.y >= horizontalTopY) and (plr.y <= horizontalBottomY) then
+            print("yes is hit")
+            return true
+        end
+
+        if (plr.x <= verticleRightX) and (plr.x >= verticleLeftX) and (plr.y >= verticleTopY) and (plr.y <= verticleBottomY) then
+            print("yes is hit")
+            return true
+        end
+
+        return false
+    end
+
+    local explosionEffect = {
+        x = (boomb.tileX - 1) * TileSize + ExplosionEffectPad,
+        y = (boomb.tileY - 1) * TileSize + ExplosionEffectPad,
+        lengthRight = boomb.lengthRight * TileSize + TileSize - ExplosionEffectPad * 2,
+        heightDown = boomb.heightDown * TileSize + TileSize - ExplosionEffectPad * 2,
+        lengthLeft = boomb.lengthLeft * TileSize,
+        heightUp = boomb.heightUp * TileSize,
+    }
+
+    checkPlayerBoombed(PlayerOne, explosionEffect)
+    checkPlayerBoombed(PlayerTwo, explosionEffect)
+
+    ExplosionEffects[boomb.id] = explosionEffect
+
+    Timer.after(1, function ()
+        ExplosionEffects[boomb.id] = false
+        Boombs[boomb.id] = false
+    end)
 end
 
 local function dropBoomb(plr)
@@ -304,6 +344,9 @@ local function dropBoomb(plr)
     Timer.after(BoombCooldownTime, function() plr.boombCooldown = false end)
 
     local boomb = {}
+
+    boomb.id = BoombCounter
+    BoombCounter = BoombCounter + 1
 
     local playerCenterX = (plr.x + PlayerSize / 2)
     local playerCenterY = (plr.y + PlayerSize / 2)
@@ -320,6 +363,8 @@ local function dropBoomb(plr)
     boomb.y = boombY
     boomb.tileX = boombTileX
     boomb.tileY = boombTileY
+
+    print(boombX, boombY - 1)
 
     for i = 0, 3 do
         if Map[boombTileX + i][boombTileY].isStone then
@@ -355,7 +400,7 @@ local function dropBoomb(plr)
     print("player is at tile", playerTileX, playerTileY)
     print("boomb is at tile", boombTileX, boombTileY)
 
-    table.insert(Boombs, boomb)
+    Boombs[boomb.id] = boomb
 
     Timer.after(BoombDetonateTime, function ()
         boombExplode(boomb)
