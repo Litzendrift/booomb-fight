@@ -95,6 +95,7 @@ function love.load()
 
     -- magenta
     PlayerOne = {
+        alive = true,
         name = "PlayerOne",
         x = TileSize + PlayerPad,
         y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize + PlayerPad,
@@ -115,6 +116,7 @@ function love.load()
 
     --green
     PlayerTwo = {
+        alive = true,
         name = "PlayerTwo",
         x = (WindowTileWidth - 2) * TileSize + PlayerPad,
         y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize + PlayerPad,
@@ -188,6 +190,9 @@ function love.update(dt)
     end
 
     local function processPlayerMovement(plr)
+        if not plr.alive then
+            return
+        end
         local controls = plr.controls
         
         if HeldDownKeys[controls[1]] == true then
@@ -260,12 +265,16 @@ function love.draw()
         ::continue::
     end
 
-    love.graphics.setColor(PlayerOne.color)
-    love.graphics.rectangle("fill", PlayerOne.x, PlayerOne.y, PlayerSize, PlayerSize)
+    if PlayerOne.alive then
+        love.graphics.setColor(PlayerOne.color)
+        love.graphics.rectangle("fill", PlayerOne.x, PlayerOne.y, PlayerSize, PlayerSize) 
+    end
 
-    love.graphics.setColor(PlayerTwo.color)
-    love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, PlayerSize, PlayerSize)
-
+    if PlayerTwo.alive then
+        love.graphics.setColor(PlayerTwo.color)
+        love.graphics.rectangle("fill", PlayerTwo.x, PlayerTwo.y, PlayerSize, PlayerSize)
+    end
+    
     for _, explosionEffect in pairs(ExplosionEffects) do
         if not explosionEffect then
             goto continue
@@ -289,6 +298,10 @@ function love.draw()
     end
 end
 
+local function killPlayer(plr)
+    plr.alive = false
+end
+
 local function boombExplode(boomb)
     print("boomb explode")
 
@@ -305,11 +318,13 @@ local function boombExplode(boomb)
 
         if (plr.x <= horizontalRightX) and (plr.x >= horizontalLeftX) and (plr.y >= horizontalTopY) and (plr.y <= horizontalBottomY) then
             print("yes is hit")
+            killPlayer(plr)
             return true
         end
 
         if (plr.x <= verticleRightX) and (plr.x >= verticleLeftX) and (plr.y >= verticleTopY) and (plr.y <= verticleBottomY) then
             print("yes is hit")
+            killPlayer(plr)
             return true
         end
 
@@ -337,6 +352,10 @@ local function boombExplode(boomb)
 end
 
 local function dropBoomb(plr)
+    if not plr.alive then
+        return
+    end
+
     if plr.boombCooldown then
         return
     end
