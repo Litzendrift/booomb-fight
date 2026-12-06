@@ -1,5 +1,4 @@
 function love.load()
-    -- testing git setup
     --Lume = require("libraries.lume")
     Timer = require("libraries.timer")
     Utils = require("utils")
@@ -307,6 +306,9 @@ local function boombExplode(boomb)
     print("boomb explode")
 
     local function checkPlayerBoombed(plr, explosionEffect)
+        local plrCenterX = plr.x + PlayerSize / 2
+        local plrCenterY = plr.y + PlayerSize / 2
+
         local horizontalTopY = explosionEffect.y
         local horizontalBottomY = explosionEffect.y + TileSize
         local horizontalLeftX = explosionEffect.x - boomb.lengthLeft * TileSize
@@ -317,13 +319,13 @@ local function boombExplode(boomb)
         local verticleTopY = explosionEffect.y - boomb.heightUp * TileSize
         local verticleBottomY = explosionEffect.y + boomb.heightDown * TileSize + TileSize - ExplosionEffectPad * 2
 
-        if (plr.x <= horizontalRightX) and (plr.x >= horizontalLeftX) and (plr.y >= horizontalTopY) and (plr.y <= horizontalBottomY) then
+        if (plrCenterX <= horizontalRightX) and (plrCenterX >= horizontalLeftX) and (plrCenterY >= horizontalTopY) and (plrCenterY <= horizontalBottomY) then
             print("yes is hit")
             killPlayer(plr)
             return true
         end
 
-        if (plr.x <= verticleRightX) and (plr.x >= verticleLeftX) and (plr.y >= verticleTopY) and (plr.y <= verticleBottomY) then
+        if (plrCenterX <= verticleRightX) and (plrCenterX >= verticleLeftX) and (plrCenterY >= verticleTopY) and (plrCenterY <= verticleBottomY) then
             print("yes is hit")
             killPlayer(plr)
             return true
