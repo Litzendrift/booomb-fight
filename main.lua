@@ -5,6 +5,7 @@ function love.load()
 
     GrassTileImage = love.graphics.newImage("/images/gras428.jpg")
     StoneTileImage = love.graphics.newImage("/images/blocks1.jpg")
+    CrateTileImage = love.graphics.newImage("/images/crate1_diffuse.png")
 
     ExplosionSoundEffect = love.audio.newSource("/sounds/explosion.wav", "static")
 
@@ -82,6 +83,39 @@ function love.load()
         end
     end
 
+    local playerOneTileX = 2
+    local playerOneTileY = 2
+    local playerTwoTileX = 14
+    local playerTwoTileY = 14
+    -- for the crates
+    for x = 2, WindowTileWidth - 1 do
+        for y = 2, WindowTileHeight - 1 do
+            local tile = Map[x][y]
+
+            if ((x == playerOneTileX) and (y == playerOneTileY)) or
+                ((x == playerOneTileX + 1) and (y == playerOneTileY)) or
+                (x == playerOneTileX) and (y == playerOneTileY + 1) then
+                goto continue
+            end
+
+            if ((x == playerTwoTileX) and (y == playerTwoTileY)) or
+                ((x == playerTwoTileX - 1) and (y == playerTwoTileY)) or
+                (x == playerTwoTileX) and (y == playerTwoTileY - 1) then
+                goto continue
+            end
+        
+            if tile.isStone then
+                goto continue
+            end
+
+            tile.isStone = false
+            tile.isCrate = true
+            tile.collision = true
+
+            ::continue::
+        end
+    end
+
     PlayerSize = 25
     PlayerPad = (TileSize - 30) / 2
 
@@ -100,7 +134,7 @@ function love.load()
         alive = true,
         name = "PlayerOne",
         x = TileSize + PlayerPad,
-        y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize + PlayerPad,
+        y = TileSize + PlayerPad,
         color = {1, 0, 1, 1},
         controls = {"w", "a", "s", "d", "q"},
         currentMoveKeyIndex = false,
@@ -121,7 +155,7 @@ function love.load()
         alive = true,
         name = "PlayerTwo",
         x = (WindowTileWidth - 2) * TileSize + PlayerPad,
-        y = (math.floor(WindowTileHeight / 2 + 0.5) - 1) * TileSize + PlayerPad,
+        y = (WindowTileHeight - 2) * TileSize + PlayerPad,
         color = {0, 1, 0, 1},
         controls = {"p", "l", ";", "'", "o"},
         currentMoveKeyIndex = false,
@@ -247,6 +281,8 @@ function love.draw()
             local image
             if (tile.isStone) then
                 image = StoneTileImage
+            elseif (tile.isCrate) then
+                image = CrateTileImage
             elseif (not tile.isStone) then
                 image = GrassTileImage
             end
