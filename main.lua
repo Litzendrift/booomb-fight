@@ -374,6 +374,46 @@ local function boombExplode(boomb)
         return false
     end
 
+    local function checkHitCrate(boomb)
+        print("explosion", boomb.lengthRight, boomb.lengthLeft, boomb.heightUp, boomb.heightDown)
+
+        for i = 0, boomb.lengthRight do
+            local tile = Map[boomb.tileX + i][boomb.tileY]
+            if tile.isCrate then
+                boomb.lengthRight = i - 1
+                break
+            end
+        end
+
+        for i = 0, boomb.lengthLeft do
+            local tile = Map[boomb.tileX - i][boomb.tileY]
+            if tile.isCrate then
+                boomb.lengthLeft = i - 1
+                break
+            end
+        end
+
+        for i = 0, boomb.heightUp do
+            local tile = Map[boomb.tileX][boomb.tileY - i]
+            if tile.isCrate then
+                boomb.heightUp = i - 1
+                break
+            end
+        end
+
+        for i = 0, boomb.heightDown do
+            local tile = Map[boomb.tileX][boomb.tileY + i]
+            if tile.isCrate then
+                boomb.heightDown = i - 1
+                break
+            end
+        end
+
+        print("explosion2", boomb.lengthRight, boomb.lengthLeft, boomb.heightUp, boomb.heightDown)
+    end
+
+    checkHitCrate(boomb)
+
     local explosionEffect = {
         x = (boomb.tileX - 1) * TileSize + ExplosionEffectPad,
         y = (boomb.tileY - 1) * TileSize + ExplosionEffectPad,
