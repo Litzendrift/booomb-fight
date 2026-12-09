@@ -176,6 +176,23 @@ function love.load()
     HeldDownKeys = {}
 end
 
+local function killPlayer(plr)
+    plr.alive = false
+end
+
+local function checkWinner(plr)
+        if PlayerOne.name == plr.name then
+            -- thus PlayerTwo is the winner
+            Winner = PlayerTwo.name
+        end
+
+        if PlayerTwo.name == plr.name then
+            -- thus PlayerOne is the winner
+            Winner = PlayerOne.name
+        end
+    end
+
+
 function love.update(dt)
     Timer.update(dt)
 
@@ -227,6 +244,37 @@ function love.update(dt)
         end
     end
 
+    local function checkBomb(plr, explosionEffect, boomb)
+        local plrCenterX = plr.x + PlayerSize / 2
+        local plrCenterY = plr.y + PlayerSize / 2
+
+        local horizontalTopY = explosionEffect.y
+        local horizontalBottomY = explosionEffect.y + TileSize
+        local horizontalLeftX = explosionEffect.x - boomb.lengthLeft * TileSize
+        local horizontalRightX = explosionEffect.x + boomb.lengthRight * TileSize + TileSize - ExplosionEffectPad * 2
+
+        local verticleLeftX = explosionEffect.x
+        local verticleRightX = explosionEffect.x + TileSize
+        local verticleTopY = explosionEffect.y - boomb.heightUp * TileSize
+        local verticleBottomY = explosionEffect.y + boomb.heightDown * TileSize + TileSize - ExplosionEffectPad * 2
+
+        if (plrCenterX <= horizontalRightX) and (plrCenterX >= horizontalLeftX) and (plrCenterY >= horizontalTopY) and (plrCenterY <= horizontalBottomY) then
+            print("yes is hit")
+            killPlayer(plr)
+            checkWinner(plr)
+            return true
+        end
+
+        if (plrCenterX <= verticleRightX) and (plrCenterX >= verticleLeftX) and (plrCenterY >= verticleTopY) and (plrCenterY <= verticleBottomY) then
+            print("yes is hit")
+            killPlayer(plr)
+            checkWinner(plr)
+            return true
+        end
+
+        return false
+    end
+
     local function processPlayerMovement(plr)
         if not plr.alive then
             return
@@ -267,6 +315,21 @@ function love.update(dt)
                 plr.x = plr.x + plr.speed
             end
 
+        end
+
+        -- check if player touching the explosion effect
+        for _, boomb in pairs(Boombs) do
+            if not boomb then
+                goto continue
+            end
+
+            local explosionEffect = ExplosionEffects[boomb.id]
+            if not explosionEffect then
+                goto continue
+            end
+            checkBomb(plr, explosionEffect, boomb)
+
+            ::continue::
         end
     end
     
@@ -346,26 +409,10 @@ function love.draw()
     end
 end
 
-local function killPlayer(plr)
-    plr.alive = false
-end
-
 local function boombExplode(boomb)
     print("boomb explode")
 
     ExplosionSoundEffect:play()
-
-    local function checkWinner(plr)
-        if PlayerOne.name == plr.name then
-            -- thus PlayerTwo is the winner
-            Winner = PlayerTwo.name
-        end
-
-        if PlayerTwo.name == plr.name then
-            -- thus PlayerOne is the winner
-            Winner = PlayerOne.name
-        end
-    end
 
     local function checkPlayerBoombed(plr, explosionEffect)
         local plrCenterX = plr.x + PlayerSize / 2
