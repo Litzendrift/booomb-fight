@@ -129,6 +129,8 @@ function love.load()
     ExplosionEffectPad = (TileSize - ExplosionEffectWidth) / 2
     ExplosionEffects = {}
 
+    Winner = false
+
     -- magenta
     PlayerOne = {
         alive = true,
@@ -334,6 +336,14 @@ function love.draw()
         love.graphics.points(explosionEffect.x, explosionEffect.y)
         ::continue::
     end
+
+    if Winner then
+        local font = love.graphics.newFont(30)
+        local text = Winner .. " wins!"
+        love.graphics.setColor({1, 1, 1, 1})
+        love.graphics.setFont(font)
+        love.graphics.print(text, math.floor(WindowWidth / 2  - font:getWidth(text) / 2), math.floor(WindowHeight / 2 - font:getHeight() / 2))
+    end
 end
 
 local function killPlayer(plr)
@@ -344,6 +354,18 @@ local function boombExplode(boomb)
     print("boomb explode")
 
     ExplosionSoundEffect:play()
+
+    local function checkWinner(plr)
+        if PlayerOne.name == plr.name then
+            -- thus PlayerTwo is the winner
+            Winner = PlayerTwo.name
+        end
+
+        if PlayerTwo.name == plr.name then
+            -- thus PlayerOne is the winner
+            Winner = PlayerOne.name
+        end
+    end
 
     local function checkPlayerBoombed(plr, explosionEffect)
         local plrCenterX = plr.x + PlayerSize / 2
@@ -362,12 +384,14 @@ local function boombExplode(boomb)
         if (plrCenterX <= horizontalRightX) and (plrCenterX >= horizontalLeftX) and (plrCenterY >= horizontalTopY) and (plrCenterY <= horizontalBottomY) then
             print("yes is hit")
             killPlayer(plr)
+            checkWinner(plr)
             return true
         end
 
         if (plrCenterX <= verticleRightX) and (plrCenterX >= verticleLeftX) and (plrCenterY >= verticleTopY) and (plrCenterY <= verticleBottomY) then
             print("yes is hit")
             killPlayer(plr)
+            checkWinner(plr)
             return true
         end
 
