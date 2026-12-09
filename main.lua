@@ -377,10 +377,13 @@ local function boombExplode(boomb)
     local function checkHitCrate(boomb)
         print("explosion", boomb.lengthRight, boomb.lengthLeft, boomb.heightUp, boomb.heightDown)
 
+        boomb.cratesToDestroy = {}
+
         for i = 0, boomb.lengthRight do
             local tile = Map[boomb.tileX + i][boomb.tileY]
             if tile.isCrate then
                 boomb.lengthRight = i - 1
+                table.insert(boomb.cratesToDestroy, tile)
                 break
             end
         end
@@ -389,6 +392,7 @@ local function boombExplode(boomb)
             local tile = Map[boomb.tileX - i][boomb.tileY]
             if tile.isCrate then
                 boomb.lengthLeft = i - 1
+                table.insert(boomb.cratesToDestroy, tile)
                 break
             end
         end
@@ -397,6 +401,7 @@ local function boombExplode(boomb)
             local tile = Map[boomb.tileX][boomb.tileY - i]
             if tile.isCrate then
                 boomb.heightUp = i - 1
+                table.insert(boomb.cratesToDestroy, tile)
                 break
             end
         end
@@ -405,11 +410,19 @@ local function boombExplode(boomb)
             local tile = Map[boomb.tileX][boomb.tileY + i]
             if tile.isCrate then
                 boomb.heightDown = i - 1
+                table.insert(boomb.cratesToDestroy, tile)
                 break
             end
         end
 
         print("explosion2", boomb.lengthRight, boomb.lengthLeft, boomb.heightUp, boomb.heightDown)
+    end
+
+    local function destroyCrate(boomb)
+        for _, crateTile in pairs(boomb.cratesToDestroy) do
+            crateTile.isCrate = false
+            crateTile.collision = false
+        end
     end
 
     checkHitCrate(boomb)
@@ -422,6 +435,8 @@ local function boombExplode(boomb)
         lengthLeft = boomb.lengthLeft * TileSize,
         heightUp = boomb.heightUp * TileSize,
     }
+
+    destroyCrate(boomb)
 
     checkPlayerBoombed(PlayerOne, explosionEffect)
     checkPlayerBoombed(PlayerTwo, explosionEffect)
