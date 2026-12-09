@@ -1,5 +1,5 @@
 function love.conf(t)
-    t.identity = "legacy-loo"
+    t.identity = "boomb-fight"
     t.version = "11.5"
     t.console = false
 
@@ -7,7 +7,7 @@ function love.conf(t)
     -- size since there is no desktop to query.
     t.window.width = 600
     t.window.height = 600
-    t.window.title = "Legacy Loo"
+    t.window.title = "Boomb Fight!"
 
     -- resizable=true here breaks love.js (canvas collapses to ~1x1).
     -- Desktop enables resizing via setMode in src/startup/gameStart.lua.
