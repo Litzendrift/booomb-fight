@@ -181,16 +181,47 @@ local function killPlayer(plr)
 end
 
 local function checkWinner(plr)
-        if PlayerOne.name == plr.name then
-            -- thus PlayerTwo is the winner
-            Winner = PlayerTwo.name
-        end
-
-        if PlayerTwo.name == plr.name then
-            -- thus PlayerOne is the winner
-            Winner = PlayerOne.name
-        end
+    if PlayerOne.name == plr.name then
+        -- thus PlayerTwo is the winner
+        Winner = PlayerTwo.name
     end
+
+    if PlayerTwo.name == plr.name then
+        -- thus PlayerOne is the winner
+        Winner = PlayerOne.name
+    end
+end
+
+local function checkPlayerBoombed(plr, explosionEffect, boomb)
+    local plrCenterX = plr.x + PlayerSize / 2
+    local plrCenterY = plr.y + PlayerSize / 2
+
+    local horizontalTopY = explosionEffect.y
+    local horizontalBottomY = explosionEffect.y + TileSize
+    local horizontalLeftX = explosionEffect.x - boomb.lengthLeft * TileSize
+    local horizontalRightX = explosionEffect.x + boomb.lengthRight * TileSize + TileSize - ExplosionEffectPad * 2
+
+    local verticleLeftX = explosionEffect.x
+    local verticleRightX = explosionEffect.x + TileSize
+    local verticleTopY = explosionEffect.y - boomb.heightUp * TileSize
+    local verticleBottomY = explosionEffect.y + boomb.heightDown * TileSize + TileSize - ExplosionEffectPad * 2
+
+    if (plrCenterX <= horizontalRightX) and (plrCenterX >= horizontalLeftX) and (plrCenterY >= horizontalTopY) and (plrCenterY <= horizontalBottomY) then
+        print("yes is hit")
+        killPlayer(plr)
+        checkWinner(plr)
+        return true
+    end
+
+    if (plrCenterX <= verticleRightX) and (plrCenterX >= verticleLeftX) and (plrCenterY >= verticleTopY) and (plrCenterY <= verticleBottomY) then
+        print("yes is hit")
+        killPlayer(plr)
+        checkWinner(plr)
+        return true
+    end
+
+    return false
+end
 
 
 function love.update(dt)
@@ -242,37 +273,6 @@ function love.update(dt)
         if (tile1.collision == true) or (tile2.collision == true) then
             plr.collisionOn = true
         end
-    end
-
-    local function checkBomb(plr, explosionEffect, boomb)
-        local plrCenterX = plr.x + PlayerSize / 2
-        local plrCenterY = plr.y + PlayerSize / 2
-
-        local horizontalTopY = explosionEffect.y
-        local horizontalBottomY = explosionEffect.y + TileSize
-        local horizontalLeftX = explosionEffect.x - boomb.lengthLeft * TileSize
-        local horizontalRightX = explosionEffect.x + boomb.lengthRight * TileSize + TileSize - ExplosionEffectPad * 2
-
-        local verticleLeftX = explosionEffect.x
-        local verticleRightX = explosionEffect.x + TileSize
-        local verticleTopY = explosionEffect.y - boomb.heightUp * TileSize
-        local verticleBottomY = explosionEffect.y + boomb.heightDown * TileSize + TileSize - ExplosionEffectPad * 2
-
-        if (plrCenterX <= horizontalRightX) and (plrCenterX >= horizontalLeftX) and (plrCenterY >= horizontalTopY) and (plrCenterY <= horizontalBottomY) then
-            print("yes is hit")
-            killPlayer(plr)
-            checkWinner(plr)
-            return true
-        end
-
-        if (plrCenterX <= verticleRightX) and (plrCenterX >= verticleLeftX) and (plrCenterY >= verticleTopY) and (plrCenterY <= verticleBottomY) then
-            print("yes is hit")
-            killPlayer(plr)
-            checkWinner(plr)
-            return true
-        end
-
-        return false
     end
 
     local function processPlayerMovement(plr)
@@ -327,7 +327,7 @@ function love.update(dt)
             if not explosionEffect then
                 goto continue
             end
-            checkBomb(plr, explosionEffect, boomb)
+            checkPlayerBoombed(plr, explosionEffect, boomb)
 
             ::continue::
         end
@@ -414,37 +414,6 @@ local function boombExplode(boomb)
 
     ExplosionSoundEffect:play()
 
-    local function checkPlayerBoombed(plr, explosionEffect)
-        local plrCenterX = plr.x + PlayerSize / 2
-        local plrCenterY = plr.y + PlayerSize / 2
-
-        local horizontalTopY = explosionEffect.y
-        local horizontalBottomY = explosionEffect.y + TileSize
-        local horizontalLeftX = explosionEffect.x - boomb.lengthLeft * TileSize
-        local horizontalRightX = explosionEffect.x + boomb.lengthRight * TileSize + TileSize - ExplosionEffectPad * 2
-
-        local verticleLeftX = explosionEffect.x
-        local verticleRightX = explosionEffect.x + TileSize
-        local verticleTopY = explosionEffect.y - boomb.heightUp * TileSize
-        local verticleBottomY = explosionEffect.y + boomb.heightDown * TileSize + TileSize - ExplosionEffectPad * 2
-
-        if (plrCenterX <= horizontalRightX) and (plrCenterX >= horizontalLeftX) and (plrCenterY >= horizontalTopY) and (plrCenterY <= horizontalBottomY) then
-            print("yes is hit")
-            killPlayer(plr)
-            checkWinner(plr)
-            return true
-        end
-
-        if (plrCenterX <= verticleRightX) and (plrCenterX >= verticleLeftX) and (plrCenterY >= verticleTopY) and (plrCenterY <= verticleBottomY) then
-            print("yes is hit")
-            killPlayer(plr)
-            checkWinner(plr)
-            return true
-        end
-
-        return false
-    end
-
     local function checkHitCrate(boomb)
         print("explosion", boomb.lengthRight, boomb.lengthLeft, boomb.heightUp, boomb.heightDown)
 
@@ -509,8 +478,8 @@ local function boombExplode(boomb)
 
     destroyCrate(boomb)
 
-    checkPlayerBoombed(PlayerOne, explosionEffect)
-    checkPlayerBoombed(PlayerTwo, explosionEffect)
+    checkPlayerBoombed(PlayerOne, explosionEffect, boomb)
+    checkPlayerBoombed(PlayerTwo, explosionEffect, boomb)
 
     ExplosionEffects[boomb.id] = explosionEffect
 
